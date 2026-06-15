@@ -9,19 +9,19 @@
 Este es un transcriptor de audio a texto privado, diseñado para ejecutarse completamente de forma local utilizando aceleración por hardware (NVIDIA GPU con CUDA) y optimizado con `faster-whisper`.
 
 ## Características
-- **100% Local y Privado**: No requiere conexión a internet para transcribir.
+- **100% local y privado**: No requiere conexión a internet para transcribir.
 - **Optimizado para GPU**: Ejecución rápida en una tarjeta NVIDIA RTX.
 - **Evita OOM (Out Of Memory)**: Utiliza `faster-whisper` (CTranslate2) con quantización float16, lo que mantiene un uso de VRAM constante de aprox. 4.5 GB para audios de cualquier duración (1 a 3+ horas).
 - **Formatos duales**: Genera un archivo `.md` (Markdown con formato) y un archivo `.txt` (texto plano ideal para copiar a LLMs locales).
 - **Auto-resolución de CUDA**: El script localiza automáticamente las librerías cuBLAS y cuDNN instaladas en el entorno virtual de Python para que no tengas problemas de rutas.
-- **Identificación de Hablantes (Opcional)**: Soporte integrado para etiquetar participantes (`[Participante 1]`, `[Participante 2]`) mediante la integración de **PyAnnote Audio**.
+- **Identificación de hablantes (opcional)**: Soporte integrado para etiquetar participantes (`[Participante 1]`, `[Participante 2]`) mediante la integración de **PyAnnote Audio**.
 
 ---
 
-## Estructura del Proyecto
+## Estructura del proyecto
 
 ```text
-Audio-a-Texto local/
+Conversor_Audio_a_Texto/
 ├── src/
 │   ├── cli.py         # Interfaz de comandos y resolución de CUDA
 │   ├── config.py      # Carga de variables del archivo .env
@@ -37,9 +37,9 @@ Audio-a-Texto local/
 
 ---
 
-## Requisitos Previos
+## Requisitos previos
 
-### 1. Instalar FFmpeg en el Sistema
+### 1. Instalar FFmpeg en el sistema
 Whisper requiere la herramienta del sistema `ffmpeg` para decodificar los audios. En Ubuntu/Debian se instala con:
 ```bash
 sudo apt update && sudo apt install -y ffmpeg
@@ -47,17 +47,17 @@ sudo apt update && sudo apt install -y ffmpeg
 
 ---
 
-## Instalación y Configuración
+## Instalación y configuración
 
 El proyecto incluye un script de automatización (`src/verificador_entorno.sh`) que verifica la presencia del entorno virtual `Speech_to_Text`, lo crea si no existe, actualiza `pip`, instala y valida todas las dependencias de `requerimientos.txt` y comprueba la aceleración GPU.
 
-### 1. Inicializar el Entorno
+### 1. Inicializar el entorno
 Simplemente ejecuta desde el directorio raíz del proyecto:
 ```bash
 ./src/verificador_entorno.sh
 ```
 
-### 2. Activar el Entorno Virtual
+### 2. Activar el entorno virtual
 Una vez completado con éxito el paso anterior, activa el entorno virtual para ejecutar la aplicación:
 ```bash
 source Speech_to_Text/bin/activate
@@ -109,7 +109,7 @@ python3 src/cli.py --input entrada/[nombre_audio].mp3 --output mis_transcripcion
 
 ---
 
-## Resultados Generados
+## Resultados generados
 
 Todas las transcripciones se guardan directamente en el directorio `salida/` con el nombre del archivo de audio como prefijo:
 
@@ -120,7 +120,7 @@ Todas las transcripciones se guardan directamente en el directorio `salida/` con
 
 ---
 
-## Ejemplo de Salida (TXT)
+## Ejemplo de salida (TXT)
 
 A continuación se muestra un ejemplo del formato de texto plano (`.txt`) generado para un archivo de audio:
 
@@ -134,7 +134,7 @@ Tiempo de procesamiento: 00:00:07
 Participantes detectados: 2
 ====================
 
-[00:00:00] [Participante 01] Bienvenidos a esta reunión sobre IA local y rendimiento en GPU.
+[00:00:00] [Participante 01] Bienvenidos a esta sesión sobre IA local y rendimiento en GPU.
 [00:00:05] [Participante 02] Hola a todos, gracias por invitarme, me parece un tema apasionante.
 ```
 
