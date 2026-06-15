@@ -1,0 +1,13 @@
+# Dependencias principales de la aplicación
+faster-whisper==1.2.1
+ffmpeg-python==0.2.0
+python-dotenv==1.2.2
+tqdm==4.68.2
+
+# Dependencias para identificación de hablantes (Speaker Diarization)
+# Nota: Estas versiones son compatibles entre sí para PyTorch y PyAnnote
+# y funcionan nativamente en GPU (NVIDIA CUDA) sin conflictos de cuDNN.
+torch==2.12.0
+torchaudio==2.11.0
+torchvision==0.27.0
+pyannote.audio==4.0.4

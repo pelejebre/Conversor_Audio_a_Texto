@@ -1,0 +1,17 @@
+# Entorno virtual
+Speech_to_Text/
+
+# Archivos temporales de audio y salidas
+entrada/
+salida/
+
+# Variables de entorno y llaves privadas
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs y otros locales
+*.log
