@@ -39,6 +39,41 @@ class AudioProcessor:
         try:
             import torch
             from pyannote.audio import Pipeline
+            
+            # Aplicar patch para evitar el bug de start >= duration en pyannote.audio/torchcodec
+            try:
+                from pyannote.audio.core.io import Audio
+                if not hasattr(Audio, "_original_crop"):
+                    Audio._original_crop = Audio.crop
+                    def patched_crop(self, file, segment, mode="raise"):
+                        try:
+                            duration = self.get_duration(file)
+                        except Exception:
+                            duration = None
+                        if duration is not None and segment.start >= duration:
+                            if mode == "raise":
+                                raise ValueError(
+                                    f"requested chunk with start time (t={segment.start:.3f}s) "
+                                    f"greater than or equal to file duration ({duration:.3f}s)."
+                                )
+                            from pyannote.core import Segment as LibSegment
+                            # Usar un segmento inicial pequeño y válido para determinar canales, dtype, device y sample_rate
+                            valid_segment = LibSegment(0.0, min(0.01, duration))
+                            waveform, sample_rate = self._original_crop(file, valid_segment, mode=mode)
+                            expected_samples = self.get_num_samples(segment.duration, sample_rate)
+                            import torch
+                            # Asegurarse de que el número de canales sea al menos 1 para evitar tensores vacíos
+                            num_channels = waveform.shape[0] if waveform.shape[0] > 0 else 1
+                            padded_waveform = torch.zeros(
+                                (num_channels, expected_samples),
+                                dtype=waveform.dtype,
+                                device=waveform.device
+                            )
+                            return padded_waveform, sample_rate
+                        return self._original_crop(file, segment, mode=mode)
+                    Audio.crop = patched_crop
+            except Exception as patch_err:
+                logger.warning(f"No se pudo aplicar el parche a pyannote.audio.Audio.crop: {patch_err}")
         except ImportError:
             raise ImportError(
                 "Las dependencias para diarización no están instaladas.\n"
@@ -220,7 +255,7 @@ class AudioProcessor:
             }
             
             # 7. Exportar resultados
-            logger.info("Guardando archivos de transcripción y metadatos...")
+            logger.info("Guardando archivos de transcripción...")
             Exporter.export(
                 output_dir=str(output_dir),
                 audio_name=audio_name,

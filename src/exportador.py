@@ -1,5 +1,4 @@
 import os
-import json
 from pathlib import Path
 
 class Exporter:
@@ -14,7 +13,7 @@ class Exporter:
     @classmethod
     def export(cls, output_dir: str, audio_name: str, segments: list, metadata: dict):
         """
-        Exporta la transcripción en Markdown, texto plano y metadatos JSON.
+        Exporta la transcripción en Markdown y texto plano.
         """
         out_path = Path(output_dir)
         out_path.mkdir(parents=True, exist_ok=True)
@@ -23,13 +22,7 @@ class Exporter:
         unique_speakers = set(seg.get("speaker") for seg in segments if seg.get("speaker"))
         num_speakers = len(unique_speakers)
         
-        # 1. Exportar [audio_name]_metadata.json
-        meta_file = out_path / f"{audio_name}_metadata.json"
-        metadata["num_participantes"] = num_speakers
-        with open(meta_file, "w", encoding="utf-8") as f:
-            json.dump(metadata, f, indent=4, ensure_ascii=False)
-            
-        # 2. Exportar [audio_name]_transcripcion.md (Markdown estructurado)
+        # 1. Exportar [audio_name]_transcripcion.md (Markdown estructurado)
         md_file = out_path / f"{audio_name}_transcripcion.md"
         with open(md_file, "w", encoding="utf-8") as f:
             f.write(f"# Transcripción: {audio_name}\n\n")
@@ -50,7 +43,7 @@ class Exporter:
                 text = seg["text"].strip()
                 f.write(f"[{time_str}] {speaker_str}{text}\n\n")
                 
-        # 3. Exportar [audio_name]_transcripcion.txt (Texto plano optimizado para LLMs / Ollama)
+        # 2. Exportar [audio_name]_transcripcion.txt (Texto plano optimizado para LLMs / Ollama)
         txt_file = out_path / f"{audio_name}_transcripcion.txt"
         with open(txt_file, "w", encoding="utf-8") as f:
             f.write(f"Transcripción: {audio_name}\n")

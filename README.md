@@ -27,7 +27,7 @@ Conversor_Audio_a_Texto/
 │   ├── config.py      # Carga de variables del archivo .env
 │   ├── transcriptor.py # Carga e inferencia de Whisper
 │   ├── procesador.py   # Orquestador del flujo
-│   └── exportador.py    # Generador de archivos de salida (.md, .txt, .json)
+│   └── exportador.py    # Generador de archivos de salida (.md, .txt)
 ├── entrada/           # Carpeta para colocar los archivos de audio
 ├── salida/            # Carpeta autogenerada con los resultados
 ├── .env               # Configuración local de variables de entorno
@@ -107,6 +107,32 @@ Por defecto, las transcripciones se guardan en la carpeta `salida/`. Puedes camb
 python3 src/cli.py --input entrada/[nombre_audio].mp3 --output mis_transcripciones/
 ```
 
+### Generación de actas de reunión (Ollama LLM)
+El sistema incluye la capacidad de procesar las transcripciones de voz para generar actas de reunión estructuradas, coherentes y sintéticas, filtrando charlas informales y organizando las conclusiones por bloques temáticos con compromisos claros.
+
+Esta funcionalidad requiere que **Ollama** se esté ejecutando de forma local y disponga de un modelo compatible cargado (por defecto `llama3.1:8b`).
+
+1. **Generar acta automáticamente tras transcribir**:
+   ```bash
+   python3 src/cli.py --input entrada/[nombre_audio].mp3 --acta
+   ```
+   También funciona en modo batch para procesar una carpeta completa:
+   ```bash
+   python3 src/cli.py --batch entrada/ --acta
+   ```
+
+2. **Generar actas de transcripciones ya existentes**:
+   Si ya tienes archivos `*_transcripcion.md` generados en la carpeta `salida/` y solo quieres crear las actas correspondientes:
+   ```bash
+   python3 src/cli.py --acta-only
+   ```
+
+3. **Utilizar un modelo de LLM diferente**:
+   Puedes pasar un modelo específico de tu catálogo de Ollama mediante `--llm-model`:
+   ```bash
+   python3 src/cli.py --acta-only --llm-model qwen3.5:128k
+   ```
+
 ---
 
 ## Resultados generados
@@ -115,8 +141,7 @@ Todas las transcripciones se guardan directamente en el directorio `salida/` con
 
 1. **`[nombre_audio]_transcripcion.md`**: Transcripción estructurada en Markdown con marcas de tiempo en formato `[HH:MM:SS]` y etiquetas de participantes si está activo.
 2. **`[nombre_audio]_transcripcion.txt`**: Archivo de texto plano directo con una cabecera de metadatos completa (duración, fecha, participantes) y marcas de tiempo, ideal para copiar a LLMs locales / Ollama.
-3. **`[nombre_audio]_metadata.json`**: Detalles técnicos de la ejecución en formato JSON (duración, número de participantes, fecha, etc.).
-4. **`[nombre_audio]_log.txt`**: Logs detallados del proceso de ejecución de ese audio específico.
+3. **`[nombre_audio]_log.txt`**: Logs detallados del proceso de ejecución de ese audio específico.
 
 ---
 

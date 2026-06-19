@@ -67,14 +67,13 @@ section "2) Resolución Dinámica de Rutas CUDA (Pip)"
 SITE_PACKAGES=$(python3 -c "import site; print(site.getsitepackages()[0])" 2>/dev/null || true)
 if [[ -n "${SITE_PACKAGES}" ]]; then
     CUBLAS_DIR="${SITE_PACKAGES}/nvidia/cublas/lib"
-    CUDNN_DIR="${SITE_PACKAGES}/nvidia/cudnn/lib"
     
-    if [[ -d "${CUBLAS_DIR}" && -d "${CUDNN_DIR}" ]]; then
+    if [[ -d "${CUBLAS_DIR}" ]]; then
         # Inyectar rutas CUDA locales para la ejecución de este script
-        export LD_LIBRARY_PATH="${CUBLAS_DIR}:${CUDNN_DIR}:${LD_LIBRARY_PATH:-}"
-        ok "Librerías CUDA locales inyectadas en LD_LIBRARY_PATH."
+        export LD_LIBRARY_PATH="${CUBLAS_DIR}:${LD_LIBRARY_PATH:-}"
+        ok "Librerías CUDA locales (cuBLAS) inyectadas en LD_LIBRARY_PATH."
     else
-        warn "Librerías CUDA portables no encontradas en site-packages. Se instalarán con requerimientos.txt."
+        warn "Librerías CUDA portables (cuBLAS) no encontradas en site-packages. Se instalarán con requerimientos.txt."
     fi
 else
     warn "No se pudo determinar el directorio site-packages del entorno virtual."
@@ -173,9 +172,8 @@ else
             SITE_PACKAGES=$(python3 -c "import site; print(site.getsitepackages()[0])" 2>/dev/null || true)
             if [[ -n "${SITE_PACKAGES}" ]]; then
                 CUBLAS_DIR="${SITE_PACKAGES}/nvidia/cublas/lib"
-                CUDNN_DIR="${SITE_PACKAGES}/nvidia/cudnn/lib"
-                if [[ -d "${CUBLAS_DIR}" && -d "${CUDNN_DIR}" ]]; then
-                    export LD_LIBRARY_PATH="${CUBLAS_DIR}:${CUDNN_DIR}:${LD_LIBRARY_PATH:-}"
+                if [[ -d "${CUBLAS_DIR}" ]]; then
+                    export LD_LIBRARY_PATH="${CUBLAS_DIR}:${LD_LIBRARY_PATH:-}"
                 fi
             fi
             

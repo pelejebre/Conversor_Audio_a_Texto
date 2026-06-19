@@ -1,5 +1,6 @@
 # Dependencias principales de la aplicación
 faster-whisper==1.2.1
+nvidia-cublas-cu12
 ffmpeg-python==0.2.0
 python-dotenv==1.2.2
 tqdm==4.68.2
